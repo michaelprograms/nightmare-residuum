@@ -157,7 +157,10 @@ mixed *parse_command_flags(string rawInput) {
         l = sizeof(args);
 
         for (int i = 0; i < l; i++) {
-            if (regexp(args[i], "^-")) {
+            if (!sizeof(args[i])) {
+                // extra spaces between words
+                continue;
+            } else if (regexp(args[i], "^-")) {
                 if ((x = strlen(args[i])) > 1) {
                     if ((y = strsrch(args[i], "=")) > -1) {
                         flags[args[i][1..y - 1]] = args[i][y + 1..];

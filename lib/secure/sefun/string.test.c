@@ -334,3 +334,16 @@ void test_parse_command_flags() {
         ),
     }) :));
 }
+
+void test_parse_command_flags_spacing() {
+    expect("parse_command_flags ignores extra spaces around flags", (: ({
+        assert_equal(
+            testOb->parse_command_flags("-f  foo"),
+            ({ "foo", ([ "f": 1 ]) })
+        ),
+        assert_equal(
+            testOb->parse_command_flags("-a   -b=c  foo  bar"),
+            ({ "foo  bar", ([ "a": 1, "b": "c" ]) })
+        ),
+    }) :));
+}
