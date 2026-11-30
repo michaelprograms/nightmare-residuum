@@ -394,6 +394,20 @@ void test_sell() {
             ({ "action", "You sell junk food for 5 copper." })
         ),
         assert_equal($(c1)->query_currency("copper"), 5),
+        // sold item is now in the vendor inventory
+        assert_equal(
+            environment($(ob)),
+            testOb->query_vendor_inventory()
+        ),
+
+        // the same item cannot be sold a second time
+        testOb->set_vendor_max_items(2),
+        testOb->handle_sell($(ob), $(c1)),
+        assert_equal(
+            $(mockC1)->query_received_messages()[<1],
+            ({ "say", "Test vendor says: I can't take junk food." })
+        ),
+        assert_equal($(c1)->query_currency("copper"), 5),
     }) :));
 
     if (ob) destruct(ob);

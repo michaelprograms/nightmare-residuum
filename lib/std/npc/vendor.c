@@ -183,6 +183,10 @@ void handle_sell(object item, object po) {
         handle_command("say My shop is full, I can't buy any more items.");
         return;
     }
+    if (!item->handle_move(__VendorInventory)) {
+        handle_command("say I can't take " + item->query_short() + ".");
+        return;
+    }
     value = item->query_value() * 50 / 100;
     po->add_currency(__VendorCurrency, value);
     message(
