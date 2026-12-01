@@ -45,6 +45,13 @@ void set_achievement_flag(string name, string flag, string flags) {
 void test_flag() {
     object mockAchievements = new("/daemon/achievements.mock.c");
 
+    expect("flag does nothing when the room has no achievements", (: ({
+        testOb->flag(this_object(), "test", "a"),
+        assert_equal(__Name, UNDEFINED),
+        assert_equal(__Flag, UNDEFINED),
+        assert_equal(__Flags, UNDEFINED),
+    }) :));
+
     expect("flag sets", (: ({
         assert_equal($(mockAchievements)->start_shadow(testOb), 1),
 

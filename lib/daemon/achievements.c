@@ -29,10 +29,13 @@ mapping *query_achievements_from_room(mixed dest) {
  */
 void flag(object tc, string name, string flag) {
     object env;
-    mapping achievements, *match;
+    mapping *achievements, *match;
 
     env = environment(tc);
     achievements = this_object()->query_achievements_from_room(env);
+    if (!arrayp(achievements)) {
+        return;
+    }
     match = filter(achievements, (: $1["name"] == $(name) :));
     if (sizeof(match)) {
         tc->set_achievement_flag(name, flag, match[0]["flags"]);
