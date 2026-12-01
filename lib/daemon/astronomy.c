@@ -202,7 +202,7 @@ void update_dayphase(int t, mapping a) {
     nightH = a["ALMANAC"]["night"][0];
     nightM = a["ALMANAC"]["night"][1];
 
-    if ((h < dawnH) || (h == dawnH && m < dawnM) || (h >= nightH && m >= nightM)) {
+    if ((h < dawnH) || (h == dawnH && m < dawnM) || (h > nightH) || (h == nightH && m >= nightM)) {
         a["DAY_PHASE"] = "night";
     } else if ((h < dayH) || (h == dayH && m < dayM)) {
         a["DAY_PHASE"] = "dawn";
@@ -224,10 +224,8 @@ mapping query_astronomy_from_room(mixed dest) {
         roomPath = dest;
     }
     if (roomPath && regexp(roomPath, "^/domain/")) {
-        if (__Astronomy[roomPath]) {
-            return __Astronomy[roomPath];
-        }
-        if (aPath = query_file_recursive(roomPath, "astronomy")) {
+        aPath = query_file_recursive(roomPath, "astronomy");
+        if (aPath && !__Astronomy[aPath]) {
             __Astronomy[aPath] = call_other(aPath, "query_astronomy");
         }
     }

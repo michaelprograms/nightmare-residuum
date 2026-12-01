@@ -434,6 +434,27 @@ void test_update_almanac_and_dayphase() {
         testOb->update_dayphase(__Time + (HOUR * 17), __Almanac),
         assert_equal(__Almanac["DAY_PHASE"], "night"),
     }) :));
+
+    expect("update_dayphase handles night starting mid hour", (: ({
+        testOb->update_almanac(__Time, __Almanac),
+        __Almanac["ALMANAC"]["night"] = ({ 16, 48 }),
+        testOb->update_dayphase(
+            __Time + (HOUR * 16) + (MINUTE * 10),
+            __Almanac
+        ),
+        assert_equal(__Almanac["DAY_PHASE"], "dusk"),
+        testOb->update_dayphase(
+            __Time + (HOUR * 16) + (MINUTE * 50),
+            __Almanac
+        ),
+        assert_equal(__Almanac["DAY_PHASE"], "night"),
+        // minute is before the night minute but the hour is after
+        testOb->update_dayphase(
+            __Time + (HOUR * 17) + (MINUTE * 10),
+            __Almanac
+        ),
+        assert_equal(__Almanac["DAY_PHASE"], "night"),
+    }) :));
 }
 
 void test_scan_and_process_scheduling() {
