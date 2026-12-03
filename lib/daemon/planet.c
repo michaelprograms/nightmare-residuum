@@ -198,7 +198,7 @@ varargs mapping query_noise(
             ) + 1) / 2) - 0.25) / 0.5;  // normalize 0.25-0.75 to 0-1
             if (
                 (nTmp >= WATER_RIVER_1 - 0.026 && nTmp <= WATER_RIVER_1 + 0.026) ||
-                (nTmp >= WATER_RIVER_2 - 0.026 && nTmp <= WATER_RIVER_1 + 0.026)
+                (nTmp >= WATER_RIVER_2 - 0.026 && nTmp <= WATER_RIVER_2 + 0.026)
             ) {
                 if (
                     (nTmp >= WATER_RIVER_1 - 0.025 && nTmp <= WATER_RIVER_1 + 0.025) ||
@@ -600,7 +600,7 @@ nosave private mapping __HumidityColorHex = ([
     "" + HUMIDITY_WETTER: "#1446FF",  // 20;70;255
     "" + HUMIDITY_WET: "#55FFFF",  // 85;255;255
     "" + HUMIDITY_DRY: "#50FF00",  // 80;255;0
-    "" + HUMIDITY_DRYER: "#50FF00",  // 245;245;17
+    "" + HUMIDITY_DRYER: "#F5F511",  // 245;245;17
     "" + HUMIDITY_DRYEST: "#FF8B11",  // 255;139;17
     "default": "#000000",  // 0;0;0
 ]);

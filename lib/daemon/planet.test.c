@@ -34,6 +34,11 @@ void test_biome_colors() {
             "#FF8B11"
         ),
         assert_equal(
+            testOb->query_humidity_color_hex(HUMIDITY_DRYER),
+            "#F5F511"
+        ),
+        assert_equal(testOb->query_humidity_color_hex(HUMIDITY_DRY), "#50FF00"),
+        assert_equal(
             testOb->query_humidity_color_hex(HUMIDITY_WETTER),
             "#1446FF"
         ),
@@ -116,7 +121,7 @@ void test_noise() {
             ([
                 "heat": 0.405221,
                 "height": 0.710818,
-                "humidity": 0.335642,
+                "humidity": 0.264560,
                 "level": 1,
                 "resource": 8
             ])
@@ -154,7 +159,7 @@ void test_noise() {
             ([
                 "heat": 0.487084,
                 "height": 0.677214,
-                "humidity": 0.414065,
+                "humidity": 0.346343,
                 "level": 1,
                 "resource": 1
             ])
@@ -173,7 +178,7 @@ void test_noise() {
             ([
                 "heat": 0.556462,
                 "height": 0.683646,
-                "humidity": 0.387248,
+                "humidity": 0.318884,
                 "level": 1,
                 "resource": 9
             ])
@@ -299,7 +304,7 @@ void test_noise() {
             ([
                 "heat": 0.000000,
                 "height": 0.419358,
-                "humidity": 1.542528,
+                "humidity": 1.500592,
                 "level": 20,
                 "resource": 0
             ])
@@ -319,7 +324,7 @@ void test_noise() {
             ([
                 "heat": 0.000000,
                 "height": 0.382510,
-                "humidity": 2.246161,
+                "humidity": 2.207910,
                 "level": 20,
                 "resource": 0
             ])
