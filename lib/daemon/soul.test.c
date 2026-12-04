@@ -119,27 +119,30 @@ void test_parse_emote() {
             ),
             1
         ),
-        // $r and $p flags execute their branches (lowercase avoids the
-        // capitalize path, which the daemon does not populate for these)
+        // $r and $p flags are replaced with reflexive and possessive text
         assert_equal(
-            stringp(testOb->parse_emote($(alice), "$r", ({ $(alice) }), 0)),
-            1
+            testOb->parse_emote($(alice), "$r", ({ $(alice) }), 0),
+            "yourself"
         ),
         assert_equal(
-            stringp(testOb->parse_emote(0, "$r", ({ $(alice) }), 0)),
-            1
+            testOb->parse_emote(0, "$r", ({ $(alice) }), 0),
+            reflexive($(alice))
         ),
         assert_equal(
-            stringp(testOb->parse_emote($(alice), "$p", ({ $(alice) }), 0)),
-            1
+            testOb->parse_emote($(alice), "$p", ({ $(alice) }), 0),
+            "your"
         ),
         assert_equal(
-            stringp(testOb->parse_emote(0, "$N $p", ({ $(alice) }), 0)),
-            1
+            testOb->parse_emote($(alice), "$P", ({ $(alice) }), 0),
+            "Your"
         ),
         assert_equal(
-            stringp(testOb->parse_emote(0, "$p", ({ $(alice) }), 0)),
-            1
+            testOb->parse_emote(0, "$N $p", ({ $(alice) }), 0),
+            "Alice " + possessive($(alice))
+        ),
+        assert_equal(
+            testOb->parse_emote(0, "$p", ({ $(alice) }), 0),
+            possessive_noun($(alice))
         ),
         // $Nd and $Np force the name form
         assert_equal(

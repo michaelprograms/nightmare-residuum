@@ -109,6 +109,7 @@ varargs string parse_emote(object target, string msg, object *who, mixed args) {
         int c = fmt[i][1];  // grab first character of this flag
         int num, subj;
 
+        names = 0;  // do not carry over the previous flag's text
         if (fmt[i][2] && fmt[i][2] < 'a') {
             if (fmt[i][3] && fmt[i][3] < 'a') {
                 subj = fmt[i][2] - '0';
@@ -175,9 +176,9 @@ varargs string parse_emote(object target, string msg, object *who, mixed args) {
                 break;
             case 'R': case 'r':  // R/r: Reflexive   your/him/her/them/it + self
                 if (target == who[num]) {
-                    tmp = "yourself";
+                    names = "yourself";
                 } else {
-                    tmp = reflexive(who[num]);
+                    names = reflexive(who[num]);
                 }
                 break;
             case 'V': case 'v':  // V/v: pluralize word
@@ -189,19 +190,19 @@ varargs string parse_emote(object target, string msg, object *who, mixed args) {
                 break;
             case 'P': case 'p':  // P/p: Possessive
                 if (target == who[num]) {
-                    tmp = "your";
+                    names = "your";
                     break;
                 }
                 if (has[who[num]]) {
-                    tmp = possessive(who[num]);
+                    names = possessive(who[num]);
                     break;
                 }
-                tmp = possessive_noun(who[num]);
+                names = possessive_noun(who[num]);
                 has[who[num]]++;
                 break;
         }
         // when flag is uppercase we want to capitalize ('A'=65 < 'a'=97)
-        if (c < 'a') {
+        if (c < 'a' && names) {
             names = capitalize(names);
         }
         emote += (names ? names : "") + fmt[i + 1];
