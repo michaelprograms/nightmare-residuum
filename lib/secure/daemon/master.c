@@ -126,7 +126,7 @@ mapping get_mud_stats() {
 
         /* --- Commercial --- */
         "PAY TO PLAY": "0",
-        "PAY FOR PERKS": "U0",
+        "PAY FOR PERKS": "0",
 
         /* --- Hiring --- */
         "HIRING BUILDERS": "0",
@@ -728,7 +728,7 @@ object *parse_command_users() {
  */
 string parser_error_message(int type, object ob, mixed arg, int plural) {
     string err;
-    object tmpob;
+    object tc;
     string wut;
     /** @type {STD_OBJECT} */
     object wat;
@@ -842,13 +842,12 @@ string parser_error_message(int type, object ob, mixed arg, int plural) {
             return arg;
 
         case ERR_THERE_IS_NO:
-            if (plural || (arg && stringp(arg)) && environment(this_character())) {
-                // ???
-                if (tmpob = present(arg, environment(this_character()))) {
+            if (arg && stringp(arg)) {
+                tc = this_character();
+                if (tc && environment(tc) && present(arg, environment(tc))) {
                     return "It seems you must be more specific.";
-                } else if (arg && stringp(arg)) {
-                    wut = remove_article(arg);
                 }
+                wut = remove_article(arg);
             } else {
                 wut = "such thing";
             }

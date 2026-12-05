@@ -509,6 +509,15 @@ void test_parser_error_message() {
             testOb->parser_error_message(ERR_THERE_IS_NO, 0, 0, 0),
             "There is no such thing here."
         ),
+        // plural without a string argument has nothing to name
+        assert_equal(
+            testOb->parser_error_message(ERR_THERE_IS_NO, 0, 0, 1),
+            "There is no such thing here."
+        ),
+        assert_equal(
+            testOb->parser_error_message(ERR_THERE_IS_NO, 0, "the sword", 0),
+            "There is no sword here."
+        ),
     }) :));
 
     // arg is an array for ERR_AMBIG; this regressed previously because the
