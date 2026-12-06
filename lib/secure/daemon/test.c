@@ -232,10 +232,16 @@ string format_coverage_line(int n, mapping coverage) {
 }
 
 void display_results(mapping results) {
-    int totalExpects = results["passingExpects"] + results["failingExpects"];
-    int totalAsserts = results["passingAsserts"] + results["failingAsserts"];
-    int totalFns = results["testedFns"] + results["untestedFns"];
+    int totalExpects, totalAsserts, totalFns;
     int time;
+
+    if (!mapp(results)) {
+        // a single file that failed to load or run has no results of its own
+        results = __Results;
+    }
+    totalExpects = results["passingExpects"] + results["failingExpects"];
+    totalAsserts = results["passingAsserts"] + results["failingAsserts"];
+    totalFns = results["testedFns"] + results["untestedFns"];
 
     if (testStartTime > 0) {
         time = time_ns() - testStartTime;
