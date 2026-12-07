@@ -107,12 +107,18 @@ mapping parse_request(string req) {
     int l;
 
     tmp = explode(req, "\r\n\r\n");  // 2 linebreaks marks divider
+    if (!sizeof(tmp)) {
+        return request;  // empty request
+    }
     if (sizeof(tmp) > 1) {  // content was ""
         request["content"] = tmp[1];
     }
 
     // parse request line
     headers = explode(tmp[0], "\r\n");
+    if (!sizeof(headers)) {
+        return request;  // no request line
+    }
     tmp = explode(headers[0], " ");  // METHOD URI PROTOCOL
     if (sizeof(tmp) == 3) {
         switch (tmp[0]) {
@@ -157,7 +163,7 @@ mapping parse_request(string req) {
             continue;
         }
         field = headers[i][0..pos - 1];
-        value = headers[i][pos + 2..];
+        value = trim(headers[i][pos + 1..]);
         request["header"][field] = value;
     }
 

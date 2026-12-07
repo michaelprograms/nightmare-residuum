@@ -123,6 +123,32 @@ void test_parse_request() {
     expect("handles blank header line without error", (: ({
         assert_equal(mapp($(req["header"])), 1),
     }) :));
+
+    req = testOb->parse_request("GET / HTTP/1.0\r\nHost:localhost\r\nAccept:   */*\r\n\r\n");
+    expect("parses headers regardless of spacing after the colon", (: ({
+        assert_equal($(req["header"]["Host"]), "localhost"),
+        assert_equal($(req["header"]["Accept"]), "*/*"),
+    }) :));
+
+    req = testOb->parse_request("");
+    expect("handles an empty request without error", (: ({
+        assert_equal($(req["method"]), 0),
+        assert_equal($(req["uri"]), ""),
+        assert_equal(sizeof($(req["header"])), 0),
+    }) :));
+
+    req = testOb->parse_request("\r\n\r\n");
+    expect("handles a request with no request line without error", (: ({
+        assert_equal($(req["method"]), 0),
+        assert_equal($(req["uri"]), ""),
+    }) :));
+
+    req = testOb->parse_request("\r\n\r\n\r\n\r\nbody");
+    expect("handles a body with no request line without error", (: ({
+        assert_equal($(req["method"]), 0),
+        assert_equal($(req["uri"]), ""),
+        assert_equal($(req["content"]), "body"),
+    }) :));
 }
 
 void test_handle_response() {
