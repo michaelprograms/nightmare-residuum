@@ -295,7 +295,7 @@ mixed query_can_wear_armor(object armor) {
 
     switch (armor->query_type()) {
         case "shield":
-            if (worn || member_array("shield", query_all_armor()) > -1) {
+            if (worn || query_worn_shield()) {
                 return "You are already wearing a " + armor->query_type() + ".";
             }
             if (wielded) {

@@ -716,6 +716,13 @@ void test_armor_and_weapons() {
             testOb->handle_wear($(armor2)),
             "You are already wearing a shield."
         ),
+        // a second shield on different limbs also fails
+        $(armor2)->set_limbs(({ "right arm", "right hand" })),
+        assert_equal(
+            testOb->handle_wear($(armor2)),
+            "You are already wearing a shield."
+        ),
+        $(armor2)->set_limbs(({ "left arm", "left hand" })),
         assert_equal(testOb->handle_unwear($(armor1)), 1),
 
         // wield two hander
