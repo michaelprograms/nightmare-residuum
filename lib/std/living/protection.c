@@ -17,8 +17,8 @@ int clear_protection() {
 
     __Protection = 0;
     if (this_object() && hadProtection) {
-        while (find_call_out("protection") > -1) {
-            remove_call_out("protection");
+        while (find_call_out("remove_protection") > -1) {
+            remove_call_out("remove_protection");
         }
         message(
             "protection",
@@ -36,20 +36,20 @@ int add_protection(int n, int time) {
         if (hadProtection) {
             message(
                 "protection",
-                "A protective shield strengthens around around you.",
+                "A protective shield strengthens around you.",
                 this_object()
             );
         } else {
             message(
                 "protection",
-                "A protective shield forms around around you.",
+                "A protective shield forms around you.",
                 this_object()
             );
         }
     }
 
     if (time > 0) {
-        call_out("protection", time, n);
+        call_out("remove_protection", time, n);
     }
     return __Protection;
 }

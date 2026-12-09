@@ -59,3 +59,19 @@ void test_clear_protection() {
         assert_equal(testOb->query_protection(), 0),
     }) :));
 }
+
+private mixed *calloutInfo;
+void test_timed_protection() {
+    expect("timed protection schedules its own removal", (: ({
+        assert_equal(testOb->add_protection(10, 30), 10),
+        calloutInfo = filter(call_out_info(), (: $1 && $1[0] == testOb :)),
+        assert_equal(sizeof(calloutInfo), 1),
+        assert_equal(calloutInfo[0][1], "remove_protection"),
+        assert_equal(!!function_exists("remove_protection", testOb), 1),
+
+        // clearing protection cancels the pending removal
+        assert_equal(testOb->clear_protection(), 0),
+        calloutInfo = filter(call_out_info(), (: $1 && $1[0] == testOb :)),
+        assert_equal(sizeof(calloutInfo), 0),
+    }) :));
+}
