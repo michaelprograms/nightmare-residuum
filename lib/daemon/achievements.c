@@ -3,7 +3,7 @@ mapping __Achievements = ([]);
 /**
  * Recursively find an achievements.c from current location
  *
- * @param {"std/room"} dest
+ * @param {STD_ROOM|string} dest - the room object or its file path
  */
 mapping *query_achievements_from_room(mixed dest) {
     string roomPath, aPath;
