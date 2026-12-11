@@ -531,7 +531,7 @@ protected nomask varargs void account_input(
                 this_object()->handle_remove("\nExiting account. Connection closed.\n");
             } else if (input == "settings") {
                 account_input(STATE_SETTINGS_ENTER);
-            } else if (input == "passwd") {
+            } else if (input == "password" || input == "passwd") {
                 this_object()->reset_connect_timeout();
                 write("Changing password...\n");
                 this_object()->input_next(
@@ -559,7 +559,7 @@ protected nomask varargs void account_input(
                 account_select_character(input);
             } else if (regexp(input, "^autojoin ")) {
                 string name = replace_string(input, "autojoin ", "");
-                if (input == "off") {
+                if (name == "off") {
                     __Settings["autojoin"] = "";
                 } else if (name) {
                     if (member_array(name, query_character_names()) == -1) {
@@ -599,6 +599,7 @@ protected nomask varargs void account_input(
                     set_last_on();
                     save_data();
                     this_object()->handle_remove("\nExiting account. Connection closed.\n");
+                    return;
                 }
                 if (!D_CHARACTER->query_valid_name(input)) {
                     write("\nThe character '" + input + "' is not a valid name for new characters.\n");
