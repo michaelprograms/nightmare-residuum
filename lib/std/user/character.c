@@ -25,6 +25,7 @@ void set_character_name(string name) {
     } else {
         destruct(__Character);
         __Character = new(STD_CHARACTER);
+        __Character->set_user(this_object());
     }
 }
 void set_character_species(string species) {
