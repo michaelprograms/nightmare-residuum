@@ -318,7 +318,7 @@ void ns_planet_cell(const ns_perm_t *perm, int size, int x, int y,
             if ((nTmp >= NS_WATER_RIVER_1 - 0.026 &&
                  nTmp <= NS_WATER_RIVER_1 + 0.026) ||
                 (nTmp >= NS_WATER_RIVER_2 - 0.026 &&
-                 nTmp <= NS_WATER_RIVER_1 + 0.026)) {
+                 nTmp <= NS_WATER_RIVER_2 + 0.026)) {
                 if ((nTmp >= NS_WATER_RIVER_1 - 0.025 &&
                      nTmp <= NS_WATER_RIVER_1 + 0.025) ||
                     (nTmp >= NS_WATER_RIVER_2 - 0.025 &&
@@ -477,7 +477,7 @@ static uint32_t ns_humidity_color(double humidity) {
     if (humidity <= NS_HUM_DRYEST) {
         return 0xFF8B11;
     } else if (humidity <= NS_HUM_DRYER) {
-        return 0x50FF00;
+        return 0xF5F511;
     } else if (humidity <= NS_HUM_DRY) {
         return 0x50FF00;
     } else if (humidity <= NS_HUM_WET) {
@@ -815,17 +815,17 @@ struct planet_golden {
 };
 static const struct planet_golden PLANET_GOLDEN[] = {
     {49, 49, 1, 0, 0.500000, 0.126456, 0.034061, 0.1, 0.1, 0.1, "central land"},
-    {49, 49, 1, 8, 0.710818, 0.335642, 0.405221, 1.0, 1.0, 1.0, "land"},
+    {49, 49, 1, 8, 0.710818, 0.264560, 0.405221, 1.0, 1.0, 1.0, "land"},
     {49, 50, 1, 0, 0.400000, 1.923840, 0.642297, 1.0, 1.0, 1.0, "land"},
-    {50, 49, 1, 1, 0.677214, 0.414065, 0.487084, 1.0, 1.0, 1.0, "land"},
-    {50, 50, 1, 9, 0.683646, 0.387248, 0.556462, 1.0, 1.0, 1.0, "land"},
+    {50, 49, 1, 1, 0.677214, 0.346343, 0.487084, 1.0, 1.0, 1.0, "land"},
+    {50, 50, 1, 9, 0.683646, 0.318884, 0.556462, 1.0, 1.0, 1.0, "land"},
     {70, 0, 20, 6, 0.586605, 0.229419, 0.000000, 1.0, 1.0, 1.0, "lake"},
     {8, 0, 20, 4, 0.622579, 0.380266, 0.000000, 1.0, 1.0, 1.0, "water"},
     {14, 0, 20, 4, 0.610453, 0.236256, 0.000000, 1.0, 1.0, 1.0, "water"},
     {46, 0, 20, 0, 0.351678, 1.784100, 0.000000, 1.0, 1.0, 1.0, "humid deeper"},
     {45, 0, 20, 0, 0.344870, 2.114431, 0.000000, 1.0, 1.0, 1.0, "humid deep"},
-    {44, 0, 20, 0, 0.419358, 1.542528, 0.000000, 1.0, 1.0, 1.0, "humid shallow"},
-    {38, 0, 20, 0, 0.382510, 2.246161, 0.000000, 1.0, 1.0, 1.0, "humid shore"},
+    {44, 0, 20, 0, 0.419358, 1.500592, 0.000000, 1.0, 1.0, 1.0, "humid shallow"},
+    {38, 0, 20, 0, 0.382510, 2.207910, 0.000000, 1.0, 1.0, 1.0, "humid shore"},
     {0, 99, 20, 1, 0.621600, 0.442500, 0.000000, 1.0, 1.0, 1.0, "heat north"},
     {95, 50, 18, 0, 0.400000, 2.444506, 0.773610, 1.0, 1.0, 1.0, "heat center"},
     {99, 99, 20, 2, 0.632431, 0.438998, 0.000000, 1.0, 1.0, 1.0, "heat south"},
@@ -912,7 +912,8 @@ int main(void) {
     check_int("biome tropical", ns_biome_color(0.60, 0.60, 0.70), 0x427B19);
 
     check_int("humidity dryest", ns_humidity_color(0.10), 0xFF8B11);
-    check_int("humidity dry", ns_humidity_color(0.30), 0x50FF00);
+    check_int("humidity dryer", ns_humidity_color(0.30), 0xF5F511);
+    check_int("humidity dry", ns_humidity_color(0.50), 0x50FF00);
     check_int("humidity wet", ns_humidity_color(0.60), 0x55FFFF);
     check_int("humidity wetter", ns_humidity_color(0.80), 0x1446FF);
     check_int("humidity wettest", ns_humidity_color(2.0), 0x000064);
