@@ -7,5 +7,6 @@ inherit M_TEST;
 void test_prybar() {
     expect("prybar should be setup with name and id", (: ({
         assert_equal(testOb->id("prybar"), 1),
+        assert_equal(testOb->query_value(), 15),
     }) :));
 }
