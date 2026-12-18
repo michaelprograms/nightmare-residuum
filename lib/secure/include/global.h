@@ -20,6 +20,8 @@
 // std item inheritables
 #define STD_ARMOR       "/std/item/armor.c"
 #define STD_COINS       "/std/item/coins.c"
+#define STD_CRAFTED_ARMOR "/std/item/crafted_armor.c"
+#define STD_CRAFTED_WEAPON "/std/item/crafted_weapon.c"
 #define STD_CORPSE      "/std/item/corpse.c"
 #define STD_DRINK       "/std/item/drink.c"
 #define STD_FOOD        "/std/item/food.c"
@@ -34,6 +36,7 @@
 // std resource inheritables
 #define STD_RESOURCE    "/std/resource/resource.c"
 #define STD_HARVESTABLE "/std/resource/harvestable.c"
+#define STD_TROPHY      "/std/resource/trophy.c"
 
 // std modules
 #define M_AUTOLOAD      "/std/module/autoload.c"
@@ -64,6 +67,7 @@
 #define D_ASTRONOMY     "/daemon/astronomy.c"
 #define D_CHANNEL       "/daemon/channel.c"
 #define D_CLASS         "/daemon/class.c"
+#define D_CRAFT         "/daemon/craft.c"
 #define D_EXPERIENCE    "/daemon/experience.c"
 #define D_LOG           "/daemon/log.c"
 #define D_PLANET        "/daemon/planet.c"
