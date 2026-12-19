@@ -18,4 +18,7 @@ void create() {
         "chamber": "The chamber off of a larger chamber, a main hallway branches out diagonally towards the center while smaller hallways lead to neighboring chambers.",
         "hallway": "This hallway is of very utilitarian hallway design, simple but built to last. It connects two rooms together.",
     ]));
+    set_reset(([
+        ORIGIN_NPC + "vendor_tool.c": 1,
+    ]));
 }
