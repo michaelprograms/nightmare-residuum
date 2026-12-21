@@ -310,7 +310,6 @@ int combat_hit_damage(
     mixed weapon,
     int crit
 ) {
-    // @TODO: use weapon for damage
     int dice, damage = 0;
     // calculate source damage
     damage += SEFUN->roll_die(1, 6)[0];
@@ -318,6 +317,9 @@ int combat_hit_damage(
     damage += SEFUN->roll_die(dice, 6)[0];
     dice = max(({ 1, random(source->query_stat("luck") + 1) * 5 / 100 }));
     damage += SEFUN->roll_die(dice, 6)[0];
+    if (objectp(weapon) && weapon->query_wc() > 0) {
+        damage += weapon->query_wc();
+    }
     if (crit) {
         damage = damage * 3 / 2;
     }
