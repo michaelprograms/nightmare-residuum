@@ -35,6 +35,7 @@ void test_name() {
 }
 
 int cValue1 = 0, cValue2 = 0;
+object testWeapon;
 void test_calculate() {
     MockIntelligence = 10;
     MockCharisma = 10;
@@ -86,6 +87,35 @@ void test_calculate() {
             "head"
         ),
         assert_equal(cValue1 > 0, 1),
+    }) :));
+
+    expect("weapon wc adds to damage", (: ({
+        testOb->set_powers(([ "brawl": 10, ])),
+        testWeapon = new(STD_WEAPON),
+        testWeapon->set_wc(1000),
+        cValue1 = testOb->calculate_damage(
+            this_object(),
+            this_object(),
+            "head",
+            testWeapon
+        ),
+        assert_equal(cValue1 >= 900, 1),
+        cValue2 = testOb->calculate_damage(
+            this_object(),
+            this_object(),
+            "head"
+        ),
+        assert_equal(cValue2 < 900, 1),
+
+        testWeapon->set_wc(0),
+        cValue1 = testOb->calculate_damage(
+            this_object(),
+            this_object(),
+            "head",
+            testWeapon
+        ),
+        assert_equal(cValue1 < 900, 1),
+        destruct(testWeapon),
     }) :));
 }
 

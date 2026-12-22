@@ -71,9 +71,15 @@ int calculate_heal(object source, object target, string _limb) {
  * @param {STD_LIVING} source the source of the damage
  * @param {STD_LIVING} target the target of the damage
  * @param limb the targeted limb if any
+ * @param {STD_WEAPON} weapon optional weapon whose wc adds to damage
  * @returns integer amount of damage
  */
-int calculate_damage(object source, object target, string limb) {
+varargs int calculate_damage(
+    object source,
+    object target,
+    string limb,
+    object weapon
+) {
     int dice, damage, tmp;
     int sourceDieSides = query_die_sides(source);
     int targetDieSides = query_die_sides(target);
@@ -103,6 +109,11 @@ int calculate_damage(object source, object target, string limb) {
         // stat damage
         dice = max(({ 1, tmp * 10 / 100 }));
         damage += roll_die(dice, sourceDieSides)[0];
+    }
+
+    // weapon class
+    if (objectp(weapon) && weapon->query_wc() > 0) {
+        damage += weapon->query_wc();
     }
 
     // apply target mitigations
@@ -279,7 +290,7 @@ void handle_ability_use(object source, object *targets) {
 
             if (query_type() == "attack") {
                 // determine damage
-                damage = calculate_damage(source, target, limb);
+                damage = calculate_damage(source, target, limb, weapon);
                 combat_hit_message(
                     source,
                     target,
