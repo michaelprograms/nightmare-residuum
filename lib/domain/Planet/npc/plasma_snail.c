@@ -6,6 +6,10 @@ string *colors = ({
     "%^GREEN%^", "%^I_GREEN%^"
 });
 
+string query_trophy() {
+    return "snail shell";
+}
+
 void create() {
     string plasmaSnail = "";
     foreach (string s in ({

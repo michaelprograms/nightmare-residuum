@@ -1,5 +1,9 @@
 inherit STD_NPC;
 
+string query_trophy() {
+    return "rat tail";
+}
+
 void create() {
     ::create();
     set_gender(element_of(({ "male", "female" })));

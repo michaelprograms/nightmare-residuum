@@ -1,5 +1,9 @@
 inherit STD_NPC;
 
+string query_trophy() {
+    return "vulture talon";
+}
+
 void create() {
     ::create();
     set_gender(element_of(({ "male", "female" })));

@@ -1,5 +1,9 @@
 inherit STD_NPC;
 
+string query_trophy() {
+    return "ant mandible";
+}
+
 void create() {
     ::create();
     set_gender(element_of(({ "male", "female" })));
