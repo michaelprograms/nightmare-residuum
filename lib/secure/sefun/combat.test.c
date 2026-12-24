@@ -446,6 +446,44 @@ void test_combat_hit_damage() {
         ),
     }) :));
 
+    weapon->set_wc(1000);
+    expect("object weapon wc adds to damage", (: ({
+        assert_equal(
+            testOb->combat_hit_damage(
+                $(npc1),
+                $(npc2),
+                "limb",
+                $(weapon),
+                0
+            ) >= 900,
+            1
+        ),
+        assert_equal(
+            testOb->combat_hit_damage(
+                $(npc1),
+                $(npc2),
+                "limb",
+                "WEAPON",
+                0
+            ) < 900,
+            1
+        ),
+    }) :));
+
+    weapon->set_wc(0);
+    expect("object weapon with wc 0 adds nothing", (: ({
+        assert_equal(
+            testOb->combat_hit_damage(
+                $(npc1),
+                $(npc2),
+                "limb",
+                $(weapon),
+                0
+            ) < 900,
+            1
+        ),
+    }) :));
+
     if (npc1) destruct(npc1);
     if (npc2) destruct(npc2);
     if (weapon) destruct(weapon);
