@@ -95,17 +95,25 @@ void add_terrain_override(string text) {
 
 /**
  * @param {STD_NPC} npc the npc to configure
- * @param {int} level the level to set on the npc and its hide
+ * @param {int} level the level to set on the npc and its drops
  */
 private void setup_npc(object npc, int level) {
     /** @type {STD_RESOURCE} */
     object hide = new(STD_RESOURCE);
+    string trophyName = npc->query_trophy();
+    /** @type {STD_TROPHY} */
+    object trophy;
 
     // TODO: DRY this and interior->setup_npc eventually
     npc->set_level(level);
     hide->set_type("hide");
     hide->set_level(level);
     hide->handle_move(npc);
+    if (stringp(trophyName)) {
+        trophy = new(STD_TROPHY);
+        trophy->set_trophy(trophyName, level);
+        trophy->handle_move(npc);
+    }
 }
 
 void update_resource() {
@@ -119,6 +127,16 @@ void update_resource() {
 
     if (query_property("no resource")) {
         return;
+    }
+
+    if (
+        obResource &&
+        obResource->query_type() != (
+            nResource == 1 ? "ore" : (nResource == 2 ? "wood" : "")
+        )
+    ) {
+        obResource->handle_remove();
+        obResource = 0;
     }
 
     if (nResource == 1) {  // ore
