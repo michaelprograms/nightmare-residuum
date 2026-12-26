@@ -416,3 +416,92 @@ void test_sell() {
     if (c1) destruct(c1);
     if (r) destruct(r);
 }
+
+void test_bulk_sell() {
+    object r = new(STD_ROOM);
+    object mockC1 = new("/std/npc.mock.c");  // TODO: this is weird, its not an NPC but this is the functionality we need
+    object c1 = new(STD_CHARACTER);
+    object ore1 = new(STD_RESOURCE);
+    object ore2 = new(STD_RESOURCE);
+    object ore3 = new(STD_RESOURCE);
+    object ore4 = new(STD_RESOURCE);
+
+    c1->set_name("testcharacter");
+    mockC1->start_shadow(c1);
+    c1->handle_move(r);
+    testOb->set_name("test vendor");
+    testOb->handle_move(r);
+
+    foreach (object o in ({ ore1, ore2, ore3 })) {
+        o->set_type("ore");
+        o->set_level(1);
+    }
+    ore4->set_type("ore");
+    ore4->set_level(3);
+
+    testOb->set_vendor_types(({ STD_WEAPON }));
+    testOb->set_vendor_max_items(0);
+    testOb->set_vendor_currency("copper");
+    testOb->set_vendor_bulk_types(({ STD_RESOURCE }));
+    testOb->set_vendor_bulk_max(2);
+
+    expect("vendor bulk setters validate and store", (: ({
+        assert_catch(
+            (: testOb->set_vendor_bulk_types(UNDEFINED) :),
+            "*Bad argument 1 to vendor->set_vendor_bulk_types\n"
+        ),
+        assert_catch(
+            (: testOb->set_vendor_bulk_max(UNDEFINED) :),
+            "*Bad argument 1 to vendor->set_vendor_bulk_max\n"
+        ),
+        assert_equal(testOb->query_vendor_bulk_types(), ({ STD_RESOURCE })),
+        assert_equal(testOb->query_vendor_bulk_max(), 2),
+    }) :));
+
+    expect("vendor shelves bulk items up to the bulk max per name", (: ({
+        testOb->handle_sell($(ore1), $(c1)),
+        assert_equal($(c1)->query_currency("copper"), 5),
+        testOb->handle_sell($(ore2), $(c1)),
+        assert_equal($(c1)->query_currency("copper"), 10),
+        testOb->handle_sell($(ore3), $(c1)),
+        assert_equal($(c1)->query_currency("copper"), 15),
+        assert_equal(
+            sizeof(filter(
+                testOb->query_vendor_inventory()->query_item_contents(),
+                (: $1->query_name() == "aluminum ore" :)
+            )),
+            2
+        ),
+        assert_equal(objectp($(ore3)), 0),
+
+        testOb->handle_sell($(ore4), $(c1)),
+        assert_equal($(c1)->query_currency("copper"), 25),
+        assert_equal(environment($(ore4)), testOb->query_vendor_inventory()),
+        assert_equal(
+            sizeof(testOb->query_vendor_inventory()->query_item_contents()),
+            3
+        ),
+
+        // an item already on the shelf is never destroyed by a re-sell
+        testOb->set_vendor_bulk_max(1),
+        testOb->handle_sell($(ore1), $(c1)),
+        assert_equal(
+            $(mockC1)->query_received_messages()[<1],
+            ({
+                "say",
+                "Test vendor says: I can't take a chunk of aluminum ore."
+            })
+        ),
+        assert_equal(objectp($(ore1)), 1),
+        assert_equal($(c1)->query_currency("copper"), 25),
+    }) :));
+
+    if (ore1) destruct(ore1);
+    if (ore2) destruct(ore2);
+    if (ore3) destruct(ore3);
+    if (ore4) destruct(ore4);
+    mockC1->stop_shadow();
+    if (mockC1) destruct(mockC1);
+    if (c1) destruct(c1);
+    if (r) destruct(r);
+}

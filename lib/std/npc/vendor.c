@@ -5,6 +5,8 @@ nosave private object __VendorInventory;
 nosave private string __VendorCurrency = "copper";
 nosave private string *__VendorTypes;
 nosave private int __VendorMaxItems = 0;
+nosave private string *__VendorBulkTypes = ({});
+nosave private int __VendorBulkMax = 0;
 
 int is_vendor() {
     return 1;
@@ -44,6 +46,35 @@ void set_vendor_types(string *types) {
         error("Bad argument 1 to vendor->set_vendor_types");
     }
     __VendorTypes = types;
+}
+
+string *query_vendor_bulk_types() {
+    return __VendorBulkTypes;
+}
+void set_vendor_bulk_types(string *types) {
+    if (!arrayp(types) || !sizeof(types)) {
+        error("Bad argument 1 to vendor->set_vendor_bulk_types");
+    }
+    __VendorBulkTypes = types;
+}
+
+int query_vendor_bulk_max() {
+    return __VendorBulkMax;
+}
+void set_vendor_bulk_max(int n) {
+    if (undefinedp(n) || !intp(n) || n < 0) {
+        error("Bad argument 1 to vendor->set_vendor_bulk_max");
+    }
+    __VendorBulkMax = n;
+}
+
+/**
+ * Whether the item belongs to one of the vendor's bulk types.
+ *
+ * @param {STD_ITEM} item the item to check
+ */
+private int is_bulk(object item) {
+    return sizeof((({ base_name(item) + ".c" }) + deep_inherit_list(item)) & __VendorBulkTypes) > 0;
 }
 
 int handle_remove() {
@@ -170,20 +201,36 @@ void handle_buy(string str, object po) {
  */
 void handle_sell(object item, object po) {
     int value;
+    int bulk;
+    int shelved;
 
     if (!item) {
         handle_command("say You don't have an item to sell.");
         return;
     }
-    if (!sizeof(__VendorTypes) || sizeof((({ base_name(item) + ".c" }) + deep_inherit_list(item)) & __VendorTypes) == 0) {
+    bulk = sizeof(__VendorBulkTypes) && is_bulk(item);
+    if (!bulk && (!sizeof(__VendorTypes) || sizeof((({ base_name(item) + ".c" }) + deep_inherit_list(item)) & __VendorTypes) == 0)) {
         handle_command("say I don't buy " + item->query_type() + " items.");
         return;
     }
-    if (sizeof(__VendorInventory->query_item_contents()) >= __VendorMaxItems) {
+    if (bulk) {
+        shelved = sizeof(filter(
+            __VendorInventory->query_item_contents(),
+            (: $1 && $1 != $(item) && $1->query_name() == $(item)->query_name() :)
+        )) < __VendorBulkMax;
+    } else if (sizeof(filter(
+        __VendorInventory->query_item_contents(),
+        (: $1 && !is_bulk($1) :)
+    )) >= __VendorMaxItems) {
         handle_command("say My shop is full, I can't buy any more items.");
         return;
     }
-    if (!item->handle_move(__VendorInventory)) {
+    if (!bulk || shelved) {
+        if (!item->handle_move(__VendorInventory)) {
+            handle_command("say I can't take " + item->query_short() + ".");
+            return;
+        }
+    } else if (environment(item) == __VendorInventory) {
         handle_command("say I can't take " + item->query_short() + ".");
         return;
     }
@@ -200,6 +247,9 @@ void handle_sell(object item, object po) {
         environment(po),
         po
     );
+    if (bulk && !shelved) {
+        item->handle_remove();
+    }
 }
 
 /* ----- object applies ----- */
