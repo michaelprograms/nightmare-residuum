@@ -5,6 +5,13 @@ inherit STD_OBJECT;
  * @var {"/std/resource/harvestable"} testOb
  */
 
+nosave private int __Refuse = 0;
+
+// this test object doubles as a character that can refuse resources
+int can_receive(object ob) {
+    return !(__Refuse && ob->is_resource());
+}
+
 void test_direct_harvest_obj() {
     object r = new(STD_ROOM);
 
@@ -34,14 +41,24 @@ void test_direct_harvest_obj() {
     if (r) destruct(r);
 }
 
+void test_set_type_error() {
+    expect("set_type rejects unknown types", (: ({
+        assert_catch(
+            (: testOb->set_type("nothing") :),
+            "*Bad argument 1 to harvestable->set_type\n"
+        ),
+    }) :));
+}
+
 void test_type() {
     expect("type is queryable and settable", (: ({
         assert_equal(testOb->query_type(), ""),
 
         // invalid types
-        testOb->set_type("nothing"),
-        assert_equal(testOb->query_type(), ""),
-        testOb->set_type("hide"),  // hide drops from NPCs, never a node
+        assert_catch(
+            (: testOb->set_type("hide") :),  // hide never a node
+            "*Bad argument 1 to harvestable->set_type\n"
+        ),
         assert_equal(testOb->query_type(), ""),
 
         // valid types
@@ -105,6 +122,31 @@ void test_harvest_success() {
     if (r) destruct(r);
 }
 
+void test_harvest_failed_move() {
+    object pickaxe = new("/std/resource/pickaxe.c");
+    object *before;
+
+    pickaxe->handle_move(this_object());
+    __Refuse = 1;
+    testOb->set_type("ore");
+    testOb->set_level(1);
+    before = objects((: clonep($1) && base_name($1) == STD_RESOURCE :));
+
+    expect("a refused harvest keeps the node and leaks no clone", (: ({
+        testOb->handle_harvest(this_object()),
+        assert_equal(objectp(testOb), 1),
+        assert_equal(
+            sizeof(objects(
+                (: clonep($1) && base_name($1) == STD_RESOURCE :)
+            )),
+            sizeof($(before))
+        ),
+    }) :));
+
+    __Refuse = 0;
+    if (pickaxe) destruct(pickaxe);
+}
+
 void test_level() {
     expect("set_level adjusts descriptions", (: ({
         // no type set
@@ -137,7 +179,7 @@ void test_level() {
         assert_equal(testOb->query_short(), "a log containing balsa wood"),
         assert_equal(
             testOb->query_long(),
-            "A log containing a strip of balsa wood."
+            "A fallen log of balsa wood."
         ),
 
         // salvage type

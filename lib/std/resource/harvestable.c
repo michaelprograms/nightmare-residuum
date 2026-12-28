@@ -14,7 +14,7 @@ void create() {
 
 void set_type(string type) {
     if (member_array(type, __NodeTypes) == -1) {
-        return;
+        error("Bad argument 1 to harvestable->set_type");
     }
     item::set_type(type);
 }
@@ -35,7 +35,7 @@ void set_level(int l) {
         set_name(material + " ore");
     } else if (type == "wood") {
         set_short("a log containing " + material + " wood");
-        set_long("A log containing a strip of " + material + " wood.");
+        set_long("A fallen log of " + material + " wood.");
         set_id(({ "wood", "log", material + " wood", material }));
         set_name(material + " wood");
     } else if (type == "salvage") {
@@ -83,6 +83,15 @@ void handle_harvest(object character) {
         return;
     }
 
+    ob = new(STD_RESOURCE);
+    ob->set_type(type);
+    ob->set_level(query_level());
+    if (!ob->handle_move(character)) {
+        ob->handle_remove();
+        message("action", "You cannot carry " + query_name() + ".", character);
+        return;
+    }
+
     message("action", "You harvest " + query_name() + ".", character);
     message(
         "action",
@@ -90,10 +99,5 @@ void handle_harvest(object character) {
         environment(character),
         character
     );
-
-    ob = new(STD_RESOURCE);
-    ob->set_type(type);
-    ob->set_level(query_level());
-    ob->handle_move(character);
     handle_remove();
 }
