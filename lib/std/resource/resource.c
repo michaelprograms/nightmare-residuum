@@ -82,6 +82,10 @@ string query_material(string type, int level) {
     return __Resource[type][calculate_tier(level)];
 }
 
+int query_tier() {
+    return calculate_tier(query_level());
+}
+
 /* ----- description ----- */
 
 private void update_resource_description() {
@@ -91,6 +95,7 @@ private void update_resource_description() {
     if (!sizeof(type)) {
         return;
     }
+    set_value(query_tier() * 10);
     material = query_material(type, query_level());
     if (type == "ore") {
         set_short("a chunk of " + material + " ore");
@@ -128,8 +133,30 @@ void set_level(int l) {
     update_resource_description();
 }
 
+mixed *query_autoload_data() {
+    return ({ query_type(), query_level() });
+}
+
+void restore_autoload(mixed *data) {
+    if (!arrayp(data) || sizeof(data) != 2) {
+        handle_remove();
+        return;
+    }
+    if (!stringp(data[0]) || member_array(data[0], query_types()) == -1) {
+        handle_remove();
+        return;
+    }
+    if (!intp(data[1])) {
+        handle_remove();
+        return;
+    }
+    set_type(data[0]);
+    set_level(data[1]);
+}
+
 void create() {
     ::create();
+    set_autoload(1);
     set_name("resource");
     set_id(({ "resource", }));
     set_short("a resource");

@@ -39,6 +39,70 @@ void test_material() {
     }) :));
 }
 
+void test_tier_and_value() {
+    expect("resources report tier and tiered value", (: ({
+        testOb->set_type("ore"),
+        testOb->set_level(1),
+        assert_equal(testOb->query_tier(), 1),
+        assert_equal(testOb->query_value(), 10),
+        testOb->set_level(20),
+        assert_equal(testOb->query_tier(), 10),
+        assert_equal(testOb->query_value(), 100),
+    }) :));
+}
+
+void test_autoload() {
+    object ob = new(STD_RESOURCE);
+
+    expect("resources round trip through autoload data", (: ({
+        testOb->set_type("hide"),
+        testOb->set_level(9),
+        assert_equal(testOb->query_autoload_data(), ({ "hide", 9 })),
+        $(ob)->restore_autoload(({ "hide", 9 })),
+        assert_equal($(ob)->query_short(), "a supple hide"),
+        assert_equal($(ob)->query_level(), 9),
+    }) :));
+    destruct(ob);
+}
+
+void test_restore_autoload() {
+    expect("restore_autoload applies valid data", (: ({
+        testOb->restore_autoload(({ "ore", 3 })),
+        assert_equal(testOb->query_short(), "a chunk of tin ore"),
+        assert_equal(testOb->query_level(), 3),
+    }) :));
+}
+
+void test_restore_autoload_short() {
+    object ob = testOb;
+
+    testOb->restore_autoload(({ "ore" }));
+
+    expect("short data removes the object without error", (: ({
+        assert_equal(objectp($(ob)), 0),
+    }) :));
+}
+
+void test_restore_autoload_undefined() {
+    object ob = testOb;
+
+    testOb->restore_autoload(UNDEFINED);
+
+    expect("undefined data removes the object without error", (: ({
+        assert_equal(objectp($(ob)), 0),
+    }) :));
+}
+
+void test_restore_autoload_unknown() {
+    object ob = testOb;
+
+    testOb->restore_autoload(({ "nothing", 3 }));
+
+    expect("unknown type removes the object without error", (: ({
+        assert_equal(objectp($(ob)), 0),
+    }) :));
+}
+
 void test_set_type() {
     expect("set_type rejects unknown types", (: ({
         assert_catch(
