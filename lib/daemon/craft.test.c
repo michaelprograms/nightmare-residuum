@@ -22,7 +22,7 @@ private int count_resources(object character) {
     int n = 0;
 
     foreach (object ob in all_inventory(character)) {
-        if (ob->is_resource()) {
+        if (/** @type {STD_RESOURCE} */ (ob)->is_resource()) {
             n++;
         }
     }
@@ -95,7 +95,7 @@ void test_query_missing() {
     }) :));
 
     foreach (object ob in all_inventory(character)) {
-        ob->handle_remove();
+        /** @type {STD_ITEM} */ (ob)->handle_remove();
     }
     if (character) destruct(character);
 }
@@ -138,7 +138,7 @@ void test_handle_craft_missing() {
     }) :));
 
     foreach (object ob in all_inventory(character)) {
-        ob->handle_remove();
+        /** @type {STD_ITEM} */ (ob)->handle_remove();
     }
     if (character) destruct(character);
 }
@@ -179,7 +179,7 @@ void test_handle_craft_surplus() {
 
     if (item) item->handle_remove();
     foreach (object ob in all_inventory(character)) {
-        ob->handle_remove();
+        /** @type {STD_ITEM} */ (ob)->handle_remove();
     }
     if (character) destruct(character);
 }
@@ -222,7 +222,9 @@ void test_handle_craft_cannot_carry() {
     mock->stop_shadow();
     if (mock) destruct(mock);
     foreach (object ob in res) {
-        if (ob) ob->handle_remove();
+        if (ob) {
+            /** @type {STD_RESOURCE} */ (ob)->handle_remove();
+        }
     }
     if (character) destruct(character);
 }

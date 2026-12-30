@@ -126,8 +126,11 @@ private object *find_resources(object character, string type, int tier) {
     object *found = ({});
 
     foreach (object ob in all_inventory(character)) {
-        if (ob->is_resource() && ob->query_type() == type &&
-            ob->query_tier() == tier) {
+        /** @type {STD_RESOURCE} */
+        object resource = ob;
+
+        if (resource->is_resource() && resource->query_type() == type &&
+            resource->query_tier() == tier) {
             found += ({ ob });
         }
     }
@@ -198,7 +201,7 @@ mixed handle_craft(object character, string name, int tier) {
         consume += found[0..count - 1];
     }
     foreach (object ob in consume) {
-        ob->handle_remove();
+        /** @type {STD_RESOURCE} */ (ob)->handle_remove();
     }
     return item;
 }
