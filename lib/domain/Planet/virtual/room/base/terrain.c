@@ -100,7 +100,7 @@ void add_terrain_override(string text) {
 private void setup_npc(object npc, int level) {
     /** @type {STD_RESOURCE} */
     object hide = new(STD_RESOURCE);
-    string trophyName = npc->query_trophy();
+    string trophyName = call_other(npc, "query_trophy");
     /** @type {STD_TROPHY} */
     object trophy;
 
