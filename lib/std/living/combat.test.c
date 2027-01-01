@@ -218,3 +218,163 @@ void test_combat() {
         destruct(mockNpc1);
     }
 }
+
+/* ----- full living with the instrumented combat module ----- */
+
+// a copy of /std/living.c that inherits the instrumented combat module, so
+// combat runs inside a real living that can stand in a room
+#define LIVING "/tmp/combat_living.c"
+
+// replaces needle in the /std/living.c source, erroring when it is absent so
+// a change to living.c cannot silently leave the copy unrewritten
+string rewrite_living(string src, string needle, string replacement) {
+    if (strsrch(src, needle) == -1) {
+        error("combat.test: '" + needle + "' not found in /std/living.c");
+    }
+    return replace_string(src, needle, replacement);
+}
+
+// writes the living copy and returns a room for it to stand in
+object setup_combat_room() {
+    string src = read_file("/std/living.c");
+
+    src = rewrite_living(src, "inherit \"/std/living/combat.c\";\n", "");
+    // ::fn() resolves to the first inherit defining fn, the combat copy
+    src = rewrite_living(src, "combat::", "::");
+    src = "inherit \"/std/living/combat.coverage.c\";\n" + src;
+    src += "\nint __Npc, __Abilities;\n"
+        "void set_npc(int n) { __Npc = n; }\n"
+        "int is_npc() { return __Npc; }\n"
+        "int query_ability_chance() { return __Npc; }\n"
+        "void handle_ability_attack() { __Abilities++; }\n"
+        "int query_ability_attacks() { return __Abilities; }\n";
+    write_file(LIVING, src, 1);
+
+    return new(STD_ROOM);
+}
+
+// destructs the room with everything in it, the mocks, and the living copy
+void teardown_combat_room(object r, object *mocks) {
+    foreach (object ob in mocks + all_inventory(r) + ({ r })) {
+        if (ob) {
+            destruct(ob);
+        }
+    }
+    if (find_object(LIVING)) {
+        destruct(find_object(LIVING));
+    }
+    rm(LIVING);
+}
+
+// a living copy standing in room r; mixed because the copy only exists at
+// runtime, so the static checker has no type for it
+mixed new_combat_living(object r) {
+    object ob;
+
+    // generated at runtime in /tmp, unknown to the static checker
+    // @lpc-ignore
+    ob = new(LIVING);
+    ob->handle_move(r);
+    return ob;
+}
+
+/**
+ * the target mock shadowing a new level 1 human npc standing in room r
+ * @returns {"/std/living/combat.target.mock.c"}
+ */
+object new_combat_target(object r) {
+    object npc = new(STD_NPC);
+    object mock = new("/std/living/combat.target.mock.c");
+
+    npc->handle_move(r);
+    npc->set_species("human");
+    npc->set_level(1);
+    mock->start_shadow(npc);
+    return mock;
+}
+
+void test_combat_in_room() {
+    object r = setup_combat_room();
+    object source = new_combat_living(r);
+    object mockTarget = new_combat_target(r);
+    object mockTarget2 = new_combat_target(r);
+    /** @type {STD_NPC} */
+    object target = mockTarget->query_shadow();
+    /** @type {STD_NPC} */
+    object target2 = mockTarget2->query_shadow();
+
+    expect("handle_combat_hit resolves parry, evade, and hits", (: ({
+        // sp 0 keeps d100 at 0, so the first non-zero entry always lands
+        $(source)->set_sp(0),
+        $(source)->handle_combat_hit(
+            $(target),
+            ({ ([ "id": "parry", "value": 100 ]) }),
+            0
+        ),
+        $(source)->handle_combat_hit(
+            $(target),
+            ({ ([ "id": "evade", "value": 100 ]) }),
+            0
+        ),
+        assert_equal($(target)->query_hp(), $(target)->query_max_hp()),
+        $(source)->handle_combat_hit(
+            $(target),
+            ({ ([ "id": "regular hit", "value": 100 ]) }),
+            0
+        ),
+        assert_equal($(target)->query_hp() < $(target)->query_max_hp(), 1),
+    }) :));
+
+    expect("handle_combat without weapons is useless", (: ({
+        // no species means no limbs to fight with and no agility for hits
+        assert_equal(sizeof($(source)->query_limbs()), 0),
+        assert_equal($(source)->add_hostile($(target)), 1),
+        $(source)->handle_combat(),
+        // the target turns hostile before the hit count is checked
+        assert_equal($(target)->query_hostile($(source)), 1),
+    }) :));
+
+    expect("handle_combat attacks and uses abilities", (: ({
+        $(source)->set_species("human"),
+        // a much higher level leaves only the regular hit in the table
+        $(source)->set_level(100),
+        $(source)->set_npc(1),
+        $(source)->handle_combat(),
+        assert_equal($(source)->query_ability_attacks(), 1),
+        // the final lifesigns check defeats the target
+        assert_equal($(source)->query_victory(), 1),
+    }) :));
+
+    mockTarget2->set_destruct(1);
+
+    expect("handle_combat stops when the target is gone mid-combat", (: ({
+        assert_equal(sizeof($(source)->query_wieldable_limbs()) > 1, 1),
+        assert_equal($(source)->add_hostile($(target2)), 1),
+        $(source)->handle_combat(),
+        assert_equal(objectp($(target2)), 0),
+    }) :));
+
+    teardown_combat_room(r, ({ mockTarget, mockTarget2 }));
+}
+
+void test_check_lifesigns_fatal_limb() {
+    object r = setup_combat_room();
+    object defeated = new_combat_living(r);
+    object victor = new_combat_living(r);
+
+    defeated->set_species("human");
+    defeated->set_level(50);
+
+    expect("a severed fatal limb defeats, and the source is victorious", (: ({
+        $(defeated)->handle_limb_sever("head"),
+        // the hp loss alone is not lethal
+        assert_equal($(defeated)->query_hp() > 0, 1),
+        assert_equal($(defeated)->query_defeated(), 0),
+        $(defeated)->check_lifesigns($(victor)),
+        // a defeated non-character is removed
+        assert_equal(objectp($(defeated)), 0),
+        assert_equal($(victor)->query_victory(), 1),
+    }) :));
+
+    teardown_combat_room(r, ({}));
+}
