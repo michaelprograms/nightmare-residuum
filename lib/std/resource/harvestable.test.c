@@ -9,7 +9,7 @@ nosave private int __Refuse = 0;
 
 // this test object doubles as a character that can refuse resources
 int can_receive(object ob) {
-    return !(__Refuse && ob->is_resource());
+    return !(__Refuse && /** @type {STD_RESOURCE} */ (ob)->is_resource());
 }
 
 void test_direct_harvest_obj() {
